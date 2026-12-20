@@ -1,0 +1,42 @@
+name: seguranca
+
+services:
+
+  api:
+    build: ../api
+    container_name: api-seg
+    ports:
+      - "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://user:pass@db:5432/testdb
+    # volume mount + --reload permitem trocar main.py sem reconstruir a imagem
+    volumes:
+      - ../api:/app
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    networks:
+      - demo-net
+
+  db:
+    image: postgres:15-alpine
+    container_name: db-seg
+    ports:
+      - "5432:5432"   # exposto para inspecionar as senhas em plaintext durante a aula
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d testdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - demo-net
+
+networks:
+  demo-net:
+    name: seg-demo-net
+    driver: bridge

@@ -1,0 +1,13 @@
+{
+  "name": "testes-usabilidade-playwright",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "playwright test",
+    "test:ruim": "playwright test --grep ruim",
+    "test:boa": "playwright test --grep boa"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.48.0"
+  }
+}

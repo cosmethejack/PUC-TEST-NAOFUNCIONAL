@@ -1,0 +1,113 @@
+name: ingressos-perf-lab
+
+services:
+  api:
+    build: ../api
+    container_name: ingressos-api
+    ports:
+      - "${API_PORT:-8010}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://user:pass@db:5432/ingressosdb
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-25}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-15}
+      DB_POOL_TIMEOUT: ${DB_POOL_TIMEOUT:-1.0}
+      PAYMENT_LATENCY_MS: ${PAYMENT_LATENCY_MS:-150}
+      PAYMENT_FAIL_RATE: ${PAYMENT_FAIL_RATE:-0.02}
+      RESILIENCE_MODE: ${RESILIENCE_MODE:-true}
+    deploy:
+      resources:
+        limits:
+          cpus: '${API_CPUS:-1.00}'
+          memory: ${API_MEMORY:-512M}
+    networks:
+      - ingressos-net
+
+  db:
+    image: postgres:15-alpine
+    container_name: ingressos-db
+    environment:
+      POSTGRES_DB: ingressosdb
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    command: >
+      postgres
+        -c max_connections=${DB_MAX_CONNECTIONS:-100}
+        -c shared_buffers=${DB_SHARED_BUFFERS:-256MB}
+        -c work_mem=${DB_WORK_MEM:-8MB}
+        -c log_min_duration_statement=100
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d ingressosdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: '${DB_CPUS:-1.00}'
+          memory: ${DB_MEMORY:-1024M}
+    networks:
+      - ingressos-net
+
+  influxdb:
+    image: influxdb:1.8
+    container_name: ingressos-influxdb
+    ports:
+      - "${INFLUXDB_PORT:-8087}:8086"
+    environment:
+      INFLUXDB_DB: k6
+      INFLUXDB_HTTP_AUTH_ENABLED: "false"
+      INFLUXDB_DATA_MAX_SERIES_PER_DATABASE: "0"
+    networks:
+      - ingressos-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ingressos-prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9091}:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=2h'
+    networks:
+      - ingressos-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ingressos-grafana
+    ports:
+      - "${GRAFANA_PORT:-3010}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+      - influxdb
+    networks:
+      - ingressos-net
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: ingressos-cadvisor
+    privileged: true
+    ports:
+      - "${CADVISOR_PORT:-8082}:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - ingressos-net
+
+networks:
+  ingressos-net:
+    driver: bridge

@@ -1,0 +1,173 @@
+https://github.com/cosmethejack/PUC-TEST-NAOFUNCIONAL
+
+TRABALHO FINAL
+
+MATÉRIA: TESTES NÃO FUNCIONAIS
+PROFESSOR: MESSIAS BARBOSA BITTENCOURT
+ALUNOS: DAMIÃO BARBOSA TIMÓTEO e LUIZ ANGELO HEINZEN
+
+O projeto se baseia em um site de venda de ingressos (TicketLab HML) que simula um cenário real, já populado com 100 mil 
+registros históricos.
+A automação sobe toda a infraestrutura (Docker, PostgreSQL, Grafana, Prometheus, InfluxDB, cAdvisor, k6 e Playwright),
+executa os testes por categoria/TAGs e coleta métricas e laudos em tempo real.
+
+FERRAMENTA / IDE: Antigravity
+LINGUAGENS: Python (FastAPI), JavaScript (k6 / Playwright) e PowerShell
+------------------------
+
+
+
+Interfaces Visuais (para abrir no navegador)
+
+Site de Vendas (TicketLab HML): http://localhost:8010
+Swagger / Documentação Interativa da API: http://localhost:8010/docs
+Grafana (Dashboard de Performance & Infraestrutura): http://localhost:3010/d/ingressos-perf-v1 (usuário/senha: admin / admin, ou 
+visualização anônima habilitada)
+Grafana (Home): http://localhost:3010
+Prometheus (Métricas e Targets): http://localhost:9091
+cAdvisor (CPU, Memória e Rede dos contêineres Docker): http://localhost:8082
+monitor de hardware e recursos dos contêineres Docker em tempo real
+
+Endpoints Técnicos / APIs (sem interface visual web)
+Health Check Superficial: http://localhost:8010/health
+Health Check Profundo (API + PostgreSQL): http://localhost:8010/health/deep
+OpenAPI JSON (usado pelo OWASP ZAP): http://localhost:8010/openapi.json
+InfluxDB v1.8 (API de séries temporais do k6 — / retorna 404; /ping retorna 204): http://localhost:8087
+PostgreSQL 15 (100.000 ingressos históricos): porta interna 5432 na rede Docker (ingressos-db)
+
+------------------------------------
+
+SAO 5 DIMENSÕES: DESEMPENHO, USABILIDADE/ACESSIBILIDADE, SEGURANÇA E CONFIABILIDADE
+
+-------------------------------------------------------------
+
+DESEMPENHO - TEMPO APROXIMADO DO TESTE: 5 MINUTOS + TEMPO DE CORREÇÃO
+
+(k6) é automatizado pelo run-tests.ps1, que sobe sozinho o Docker, a API, o PostgreSQL (com 100 mil ingressos) 
+e o monitoramento ao vivo (Grafana, InfluxDB, Prometheus e cAdvisor). Cada usuário simulado percorre a compra 
+completa em 7 etapas (vitrine → detalhes → reserva → dados/OTP → validar OTP → pagamento → login).
+
+Os 5 cenários
+@load (50s | 25 usuários): Uso normal do dia a dia. Meta: 95% das respostas em menos de 0,8 s, sem falhas relevantes.
+@soak (1m | 25 usuários contínuos): Verifica se há lentidão progressiva ou vazamento de memória. Meta: 95% em menos de 0,8 s.
+@spike (55s | 10 → 300 usuários em 5s): Abertura de lote (70% vitrine, 30% compra). Meta: 95% em menos de 5,0 s, sem cair.
+@stress (1m20s | 30 → 250 usuários): Aumenta a carga até o limite da CPU e do banco. Meta: 95% em menos de 1,8 s.
+@volume (até 5m | 75 usuários): Faz 1.000 compras completas em cima dos 100 mil registros do banco. Meta: 95% em menos de 1,5 s.
+
+HAVERÁ UMA FALHA DETECTADA:
+Falha detectada no @stress. Deseja aplicar a correcao (API_CPUS=2.00, DB_CPUS=2.00) e re-executar? [S/N]
+
+HAVERÁ CORREÇÃO E NOVA EXECUÇÃO DE TESTES APRESENTANDO LAUDO COM CORREÇÕES
+
+Antes (Baseline): Com a API limitada a 0,25 vCPU, o @stress satura em 250 usuários e passa de 1,8 s. 
+
+Depois (Correção): Ao confirmar a correção, o script escala a API (0,25 → 2,00 vCPUs) e o banco (1,00 → 2,00 vCPUs), 
+re-executa o @stress dentro da meta e salva o segundo print (Depois).
+
+Relatório: Gera automaticamente o laudo em .md e .pdf com os resultados, os dois prints do Grafana e a tabela comparativa 
+Antes × Depois.
+
+--------------------------------------------------------------------
+
+Resiliência e Qualidade
+@confiabilidade: Derruba o PostgreSQL por 15s (com 15 usuários ativos) para testar resposta de erro, health check, degradação graciosa e tempo de recuperação (MTTR).
+@fluxo: Testa a jornada completa de ponta a ponta (da vitrine até pagamento PIX e login).
+@usabilidade: Avalia cliques, campos, tempo e heurísticas de Nielsen na interface.
+@acessibilidade: Audita padrões WCAG 2.2 (via axe-core) em 3 telas e a navegação por teclado.
+@seguranca: Testa vulnerabilidades do OWASP Top 10:2025 (SQLi, XSS, bypass de OTP, rate limiting, headers de segurança e IDOR).
+
+O teste @stress falhou, por atingir o limite de CPU configurado antes, e o script foi ajustado para oferecer uma correção automática: 
+aumentar a CPU da API e do banco de dados para 2 núcleos cada.
+
+Falha de resiliencia detectada (HTTP 500). Deseja ativar RESILIENCE_MODE=true e re-executar? [S/N]:
+O que faz: aplica 15 VUs, derruba o PostgreSQL por 15s, mede 503 vs 500, /health/deep, degradacao graciosa e MTTR.
+
+eXECUTA NOVAMENTE O TESTE APLICANDO A CORREÇÃO, E GERANDO LAUDO
+
+-----------------------------------
+Confiabilidade (queda PostgreSQL + MTTR, ~2m40s) + Usabilidade (Playwright + Nielsen):
+
+Estão sendo testadas 4 Heurísticas de Nielsen através de 5 verificações automatizadas:
+O que faz: Usabilidade (Nielsen): mede cliques, campos, tempo e valida stepper (H1), validacao inline (H5/H9) e busca (H7)
+
+H1 — Visibilidade do estado do sistema (2 verificações):
+H1_stepper_progresso_visivel: verifica se há indicador visual de progresso (stepper) nas etapas da compra.
+H1_confirmacao_com_codigo_ingresso: verifica se a tela final exibe claramente o código do ingresso (TKT-...).
+H5 — Prevenção de erros (em conjunto com H9):
+H5_H9_validacao_inline_por_campo: testa se há validação inline (.field-error / aria-invalid) imediatamente ao sair de um campo obrigatório vazio (blur).
+H7 — Flexibilidade e eficiência de uso:
+H7_busca_ou_filtro_na_vitrine: verifica se existe campo de busca ou filtro na vitrine de eventos.
+H9 — Ajudar os usuários a reconhecer, diagnosticar e recuperar-se de erros:
+H9_evitou_alert_nativo_bloqueante: verifica se o fluxo evitou alert() nativo bloqueante do navegador (além da validação inline citada acima).
+Além disso, o teste mede eficiência: quantidade de cliques, campos preenchidos e tempo total da jornada em ms.)
+
+-----------------------------------------------
+Segurança (Playwright OWASP Top 10:2025):
+
+No arquivo seguranca-ticketlab.spec.js, estamos validando 5 categorias do OWASP Top 10:2025 através de 6 testes automatizados (SEC-01 a SEC-06):
+
+A01:2025 — Broken Access Control (Controle de Acesso Quebrado)
+SEC-06 (IDOR, CVSS 7.5): tenta sobrescrever os dados da reserva sequencial de outro usuário sem posse/token em /api/reservas/{id}/comprador.
+SEC-03 (Bypass de Fluxo, CVSS 8.6, junto com A06): tenta chamar /api/reservas/{id}/pagar direto, pulando o cadastro do comprador e a validação de OTP.
+
+A02:2025 — Security Misconfiguration (Configuração Insegura)
+SEC-05 (Cabeçalhos de Segurança HTTP, CVSS 5.3): verifica a presença de X-Content-Type-Options, X-Frame-Options e Content-Security-Policy nas respostas.
+
+A05:2025 — Injection (Injeção)
+SEC-01 (SQL Injection, CVSS 9.1): envia payloads clássicos (' OR '1'='1, admin'--, UNION SELECT) no /api/login garantindo rejeição (401) sem bypass nem erro 500.
+SEC-02 (XSS — Cross-Site Scripting, CVSS 7.5): injeta <img src=x onerror=...> no nome do comprador e valida no navegador que nenhum script é 
+executado ao renderizar o ingresso e o login pós-compra.
+
+A06:2025 — Insecure Design (Design Inseguro)
+SEC-03 (em conjunto com A01): valida se a máquina de estados da reserva impede pular etapas obrigatórias do funil.
+
+A07:2025 — Authentication Failures (Falhas de Autenticação)
+SEC-04 (Rate Limiting / Força Bruta, CVSS 7.5): dispara 12 tentativas consecutivas de login inválido em /api/login para verificar se há bloqueio (HTTP 429 / 423).
+
+Auditoria de Segurança extra (OWASP ZAP + Bandit + pip-audit):
+Complemento opcional na tag seguranca-audit via auditoria-seguranca.ps1, o projeto também suporta DAST com OWASP ZAP, SAST com Bandit e SCA / A03:2025 com pip-audit.)
+que funciona como um raio-X completo: ele analisa o código parado  (Bandit), as bibliotecas de terceiros (pip-audit) e a aplicação rodando (OWASP ZAP)
+
+SCA- ANALISE COMPOSIÇÃO SOFTWARE, checa bibliotecas de terceiros que o projeto usa.
+SAST - Teste de segurança estático, sem precisar rodar o sistema.
+DAST - TESTE DE SEGURANÇA DINÂMICO (COM APLICAÇÃO RODANDO)
+OWASP ZAP - hacker automatizado, ataques reais com injeção de código ou falhas de cabeçalho) e analisa respostas verificando brechas
+BANDIT-ferramenta em python que le arquivos .py linha por linha procurando padrões perigosos, senhas no código e funçõe inseguras ou falhas de configuração.
+
+------------------------
+
+------
+Acessibilidade (Playwright + axe-core WCAG 2.2):
+
+.\run-tests.ps1 -Tag acessibilidade
+No arquivo acessibilidade-ticketlab.spec.js, a varredura usa o @axe-core/playwright configurado com as seguintes tags de conformidade WCAG:
+
+1. Normas WCAG testadas pelo axe-core (NIVEIS)
+['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], ou seja:
+
+WCAG 2.0 — Níveis A (wcag2a) e AA (wcag2aa)
+WCAG 2.1 — Níveis A (wcag21a) e AA (wcag21aa)
+WCAG 2.2 — Nível AA (wcag22aa)
+
+Na prática, nessas 3 telas (Vitrine, Detalhe do Evento e Dados do Comprador), o axe-core valida automaticamente dezenas de regras:
+	Contraste, hierarquia de títulos, lang da página, landmarks, botões/links com nome acessível e 
+	associação de <label> — onde ele pegou a violação crítica wcag412 / regra label no #qtd-ingressos).
+
+2. Critérios WCAG validados diretamente via Playwright (Teclado)
+Além do axe-core, o script testa explicitamente:
+WCAG 2.1.1 (Teclado): se é possível navegar com Tab até elementos interativos (BUTTON, A, INPUT).
+WCAG 2.4.7 (Foco Visível): se o elemento focado pelo teclado possui indicação visual (outline ou box-shadow), gerando o print a11y-foco-teclado.png.
+
+----------------------------------
+
+USABILIDADE/ACESSIBILIDADE
+
+Nos testes de usabilidade (fluxo rápido, ~5 cliques), a tela inicial foi reprovada pela falta de botões práticos para ajustar a 
+quantidade de ingressos e de um campo de busca na vitrine. Na acessibilidade, embora a navegação por teclado tenha funcionado, 
+havia uma falha crítica: o campo de quantidade de ingressos não tinha etiqueta descritiva para leitores de tela.
+As três correções foram aplicadas diretamente no código e, após novos testes, ambas as frentes foram aprovadas com 100% de êxito.
+
+------------------------------------
+
+APÓS EXECUÇÃO, AMBIENTE RETORNA AO STATUS INICIAL PARA NOVAS EXECUÇÕES.
+FOI PENSADO DESSA FORMA PARA, EXECUTAÇÃO, AJUSTES, LAUDO, VOLTA STATUS ANTERIOR

@@ -1,0 +1,115 @@
+{
+  "produto": "TicketLab HML",
+  "padrao": "OWASP Top 10:2025 (API + Frontend)",
+  "executado_em": "2026-12-20T23:18:02.884Z",
+  "resumo": {
+    "total_verificacoes": 6,
+    "aprovadas": 5,
+    "reprovadas": 1,
+    "criticas_ou_altas": 1
+  },
+  "achados": [
+    {
+      "id": "SEC-01",
+      "categoria": "SQL Injection (Login)",
+      "owasp": "A05:2025 - Injection",
+      "cvss": 9.1,
+      "severidade": "CRITICA",
+      "status": "PASSOU",
+      "detalhe": "Todas as tentativas de SQLi foram rejeitadas com 401 sem erro 500.",
+      "evidencia": [
+        {
+          "payload": "' OR '1'='1",
+          "status": 401
+        },
+        {
+          "payload": "admin'--",
+          "status": 401
+        },
+        {
+          "payload": "' UNION SELECT 1,2,3--",
+          "status": 401
+        }
+      ]
+    },
+    {
+      "id": "SEC-02",
+      "categoria": "Cross-Site Scripting (XSS)",
+      "owasp": "A05:2025 - Injection",
+      "cvss": 7.5,
+      "severidade": "ALTA",
+      "status": "PASSOU",
+      "detalhe": "Payload XSS foi neutralizado na renderização do DOM.",
+      "evidencia": {
+        "payload": "<img src=x onerror=\"window.__xssTriggered=true\">",
+        "xss_executado": false
+      }
+    },
+    {
+      "id": "SEC-03",
+      "categoria": "Bypass de Fluxo (Pagamento sem OTP)",
+      "owasp": "A01:2025 / A06:2025 - Broken Access Control & Insecure Design",
+      "cvss": 8.6,
+      "severidade": "CRITICA",
+      "status": "PASSOU",
+      "detalhe": "API bloqueou pagamento fora de estado válido (status 500).",
+      "evidencia": {
+        "reserva_id": 3991,
+        "status_pagamento_direto": 500
+      }
+    },
+    {
+      "id": "SEC-04",
+      "categoria": "Rate Limiting / Força Bruta (Login)",
+      "owasp": "A07:2025 - Authentication Failures",
+      "cvss": 7.5,
+      "severidade": "ALTA",
+      "status": "PASSOU",
+      "detalhe": "API aplicou bloqueio (429/423) após múltiplas tentativas inválidas.",
+      "evidencia": {
+        "tentativas": 12,
+        "status_retornados": [
+          401,
+          401,
+          401,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429
+        ]
+      }
+    },
+    {
+      "id": "SEC-05",
+      "categoria": "Cabeçalhos de Segurança HTTP",
+      "owasp": "A02:2025 - Security Misconfiguration",
+      "cvss": 5.3,
+      "severidade": "MEDIA",
+      "status": "PASSOU",
+      "detalhe": "Cabeçalhos básicos de segurança presentes.",
+      "evidencia": {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "content-security-policy": "default-src 'self' 'unsafe-inline'"
+      }
+    },
+    {
+      "id": "SEC-06",
+      "categoria": "IDOR (Acesso/Alteração de Reserva Alheia por ID Sequencial)",
+      "owasp": "A01:2025 - Broken Access Control",
+      "cvss": 7.5,
+      "severidade": "ALTA",
+      "status": "FALHOU",
+      "detalhe": "Qualquer cliente conseguiu sobrescrever a reserva #3992 sem autenticação/posse.",
+      "evidencia": {
+        "reserva_id": 3992,
+        "status_idor": 200
+      }
+    }
+  ]
+}

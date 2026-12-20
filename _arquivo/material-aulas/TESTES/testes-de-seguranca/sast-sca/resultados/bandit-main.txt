@@ -1,0 +1,42 @@
+Run started:2026-12-01 13:39:30.541450+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'secret'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: ./../api/main.py:30:13
+29	# VULNERABILIDADE V6: segredo fraco e hardcoded no código-fonte
+30	JWT_SECRET = "secret"
+31	JWT_ALGORITHM = "HS256"
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: ./../api/main.py:144:10
+143	    raw = text(
+144	        f"SELECT id, username, email, 'N/A' AS senha "
+145	        f"FROM usuarios WHERE username LIKE '%{q}%' OR email LIKE '%{q}%'"
+146	    )
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 154
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 1
+		Medium: 1
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 1
+		High: 0
+Files skipped (0):

@@ -1,0 +1,44 @@
+
+
+  █ THRESHOLDS 
+
+    disponibilidade_eventos
+    ✗ 'rate>=0.995' rate=98.81%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 9654   64.229992/s
+    checks_succeeded...: 99.57% 9613 out of 9654
+    checks_failed......: 0.42%  41 out of 9654
+
+    ✗ eventos 200
+      ↳  98% — ✓ 3180 / ✗ 38
+    ✓ health 200
+    ✗ health/deep coerente (200 ou 503)
+      ↳  99% — ✓ 3215 / ✗ 3
+
+    CUSTOM
+    disponibilidade_eventos........: 98.81% 3180 out of 3218
+    health_superficial_mentiu......: 38     0.252822/s
+    recomendacoes_degradadas.......: 26     0.172983/s
+    respostas_503..................: 37     0.246168/s
+
+    HTTP
+    http_req_duration..............: avg=32.76ms  min=1.12ms   med=7.13ms   max=5s     p(90)=23.4ms   p(95)=41.42ms 
+      { expected_response:true }...: avg=16.94ms  min=1.12ms   med=7.09ms   max=4.03s  p(90)=22.49ms  p(95)=38.39ms 
+    http_req_failed................: 0.62%  80 out of 12872
+    http_reqs......................: 12872  85.63999/s
+
+    EXECUTION
+    iteration_duration.............: avg=632.87ms min=511.59ms med=532.11ms max=12.73s p(90)=605.63ms p(95)=662.57ms
+    iterations.....................: 3218   21.409997/s
+    vus............................: 1      min=1            max=15
+    vus_max........................: 15     min=15           max=15
+
+    NETWORK
+    data_received..................: 6.2 MB 41 kB/s
+    data_sent......................: 1.0 MB 7.0 kB/s
+
+
+

@@ -1,0 +1,28 @@
+name: llm-seg
+
+services:
+
+  app:
+    build: ../app
+    container_name: app-llm
+    ports:
+      - "8002:8000"   # 8001 já é usado pela aula de testes-de-seguranca
+    environment:
+      MODO_LLM: ollama
+      # O Ollama roda NATIVO no host (Metal/aceleração do Mac), não em contêiner.
+      # host.docker.internal aponta do contêiner para o host.
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODELO: ${OLLAMA_MODELO:-llama3.2:3b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # volume + --reload permitem trocar main.py sem reconstruir a imagem
+    volumes:
+      - ../app:/app
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    networks:
+      - demo-net
+
+networks:
+  demo-net:
+    name: llm-demo-net
+    driver: bridge

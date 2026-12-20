@@ -1,0 +1,4 @@
+{
+  "data": "20/12/2026",
+  "resumo": "load: p95=909.67ms (FALHA THRESHOLD); stress: p95=3.76s (FALHA THRESHOLD); spike: p95=14.98s (FALHA THRESHOLD); soak: p95=810.83ms (FALHA THRESHOLD); volume: p95=1.13s (APROVADO)"
+}

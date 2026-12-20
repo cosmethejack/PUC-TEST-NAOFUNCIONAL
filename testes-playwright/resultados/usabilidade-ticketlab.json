@@ -1,0 +1,16 @@
+{
+  "produto": "TicketLab HML",
+  "url": "http://localhost:8010/",
+  "eficiencia": {
+    "cliques": 5,
+    "campos_preenchidos": 5,
+    "tempo_total_ms": 1185
+  },
+  "heuristicas_nielsen": {
+    "H1_stepper_progresso_visivel": true,
+    "H1_confirmacao_com_codigo_ingresso": true,
+    "H5_H9_validacao_inline_por_campo": true,
+    "H7_busca_ou_filtro_na_vitrine": true,
+    "H9_evitou_alert_nativo_bloqueante": true
+  }
+}

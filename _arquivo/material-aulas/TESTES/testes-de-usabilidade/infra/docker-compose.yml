@@ -1,0 +1,29 @@
+services:
+  api:
+    build: ../api
+    container_name: pizzaexpress-api
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  frontend-ruim:
+    build: ../frontend/version-ruim
+    container_name: pizzaexpress-ruim
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  frontend-boa:
+    build: ../frontend/version-boa
+    container_name: pizzaexpress-boa
+    ports:
+      - "3001:80"
+    depends_on:
+      api:
+        condition: service_healthy

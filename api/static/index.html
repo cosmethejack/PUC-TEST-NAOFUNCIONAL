@@ -1,0 +1,492 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TicketLab HML — Venda de Ingressos</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      background: #2563eb;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .panel {
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 24px;
+      display: none;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #2563eb;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button.secondary {
+      background: #334155;
+      width: auto;
+      padding: 8px 16px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .alert {
+      background: #065f46;
+      border: 1px solid #10b981;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .field-error {
+      color: #f87171;
+      font-size: 12px;
+      margin-top: -8px;
+      margin-bottom: 10px;
+      display: block;
+      min-height: 16px;
+    }
+
+    input[aria-invalid="true"] {
+      border-color: #ef4444;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 style="margin:0;">🎟️ TicketLab <span class="badge">AMBIENTE HML</span></h1>
+        <small style="color:#94a3b8;">Plataforma de Venda de Ingressos — Laboratório de Performance</small>
+      </div>
+      <button class="secondary" onclick="abrirLogin()">Área do Cliente (Login)</button>
+    </header>
+
+
+
+    <h2>1. Selecione um Evento</h2>
+    <div id="vitrine-section">
+<div id="lista-eventos" class="grid">Carregando eventos...</div>
+    </div>
+
+    <!-- DETALHES DO EVENTO E QUANTIDADE -->
+    <div id="step-detalhe" class="panel">
+      <button type="button" class="secondary" onclick="voltarVitrine()" style="margin-bottom:16px;">← Voltar aos
+        eventos</button>
+      <h2 id="det-titulo"></h2>
+      <p id="det-desc" style="color:#cbd5e1;"></p>
+      <p><strong>📍 Local:</strong> <span id="det-local"></span> | <strong>📅 Data/Hora:</strong> <span
+          id="det-data"></span></p>
+      <p><strong>💰 Preço Unitário:</strong> R$ <span id="det-preco"></span> | <strong>🎫 Disponíveis:</strong> <span
+          id="det-disp"></span></p>
+      <label>Quantidade de Ingressos:</label>
+      <input type="number" id="qtd-ingressos" value="1" min="1" max="10" />
+      <button onclick="iniciarReserva()">Comprar Ingressos</button>
+    </div>
+
+    <!-- DADOS DO COMPRADOR -->
+    <div id="step-comprador" class="panel">
+      <h2>2. Dados do Comprador</h2>
+      <div class="row">
+        <div>
+          <label for="comp-nome">Nome Completo</label>
+          <input id="comp-nome" placeholder="Ex: Maria Silva" />
+          <span id="err-comp-nome" class="field-error" role="alert"></span>
+        </div>
+        <div>
+          <label for="comp-cpf">CPF (somente números)</label>
+          <input id="comp-cpf" inputmode="numeric" maxlength="11" placeholder="52998224725" />
+          <span id="err-comp-cpf" class="field-error" role="alert"></span>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="comp-email">E-mail</label>
+          <input id="comp-email" type="email" placeholder="maria@email.com" />
+          <span id="err-comp-email" class="field-error" role="alert"></span>
+        </div>
+        <div>
+          <label for="comp-tel">Telefone</label>
+          <input id="comp-tel" inputmode="tel" maxlength="15" placeholder="(11) 99999-8888" />
+          <span id="err-comp-tel" class="field-error" role="alert"></span>
+        </div>
+      </div>
+      <label for="comp-end">Endereço Completo</label>
+      <input id="comp-end" placeholder="Rua das Flores, 123 - Centro" />
+      <span id="err-comp-end" class="field-error" role="alert"></span>
+      <button onclick="enviarComprador()">Avançar e Enviar Código por E-mail</button>
+    </div>
+
+    <!-- VALIDAÇÃO OTP -->
+    <div id="step-otp" class="panel">
+      <h2>3. Validação de Segurança (OTP)</h2>
+      <div id="otp-preview" class="alert"></div>
+      <label>Informe o código de 6 dígitos recebido no e-mail:</label>
+      <input id="input-otp" maxlength="6" placeholder="000000" />
+      <button onclick="validarOtp()">Validar Código</button>
+    </div>
+
+    <!-- MOCK DE PAGAMENTO -->
+    <div id="step-pagamento" class="panel">
+      <h2>4. Pagamento (Gateway Mock)</h2>
+      <p>Valor Total a Pagar: <strong>R$ <span id="pag-valor"></span></strong></p>
+      <label>Forma de Pagamento:</label>
+      <select id="pag-metodo">
+        <option value="PIX">PIX Instantâneo (Aprovação Imediata)</option>
+        <option value="CARTAO_CREDITO">Cartão de Crédito (Mock Adquirente)</option>
+      </select>
+      <button onclick="processarPagamento()">Finalizar Compra</button>
+    </div>
+
+    <!-- COMPROVANTE E CREDENCIAIS -->
+    <div id="step-sucesso" class="panel">
+      <h2>✅ Compra Confirmada!</h2>
+      <div id="resumo-sucesso" class="alert"></div>
+      <button onclick="abrirLogin()">Acessar Meus Ingressos Agora</button>
+    </div>
+
+    <!-- ÁREA DE LOGIN PÓS-COMPRA -->
+    <div id="step-login" class="panel">
+      <h2>🔐 Área do Cliente — Meus Ingressos</h2>
+      <div class="row">
+        <div><label>E-mail cadastrado</label><input id="login-email" /></div>
+        <div><label>Senha (6 primeiros dígitos do CPF)</label><input id="login-senha" type="password" /></div>
+      </div>
+      <button onclick="fazerLogin()">Entrar e Consultar Ingressos</button>
+      <div id="meus-ingressos-lista" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <script>
+    let eventoAtual = null;
+    let reservaId = null;
+
+    function esconderPaineis() {
+      document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+    }
+
+    function mostrarPainel(id) {
+      esconderPaineis();
+      const vitrine = document.getElementById('vitrine-section');
+      if (vitrine) vitrine.style.display = 'none';
+      const painel = document.getElementById(id);
+      painel.style.display = 'block';
+      painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function voltarVitrine() {
+      esconderPaineis();
+      const vitrine = document.getElementById('vitrine-section');
+      if (vitrine) vitrine.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function carregarEventos() {
+      const res = await fetch('/api/eventos');
+      const eventos = await res.json();
+      const container = document.getElementById('lista-eventos');
+      container.innerHTML = eventos.map(ev => `
+        <div class="card" onclick="selecionarEvento(${ev.id})">
+          <div class="icon">${ev.icone}</div>
+          <h3 style="margin:0 0 8px 0;">${ev.titulo}</h3>
+          <p style="color:#94a3b8; font-size:14px;">📅 ${new Date(ev.data_evento).toLocaleString('pt-BR')}</p>
+          <p style="color:#38bdf8; font-weight:bold;">R$ ${ev.preco_unitario.toFixed(2)}</p>
+        </div>
+      `).join('');
+    }
+
+    async function selecionarEvento(id) {
+      const res = await fetch(`/api/eventos/${id}`);
+      eventoAtual = await res.json();
+      document.getElementById('det-titulo').innerText = `${eventoAtual.icone} ${eventoAtual.titulo}`;
+      document.getElementById('det-desc').innerText = eventoAtual.descricao;
+      document.getElementById('det-local').innerText = eventoAtual.local;
+      document.getElementById('det-data').innerText = new Date(eventoAtual.data_evento).toLocaleString('pt-BR');
+      document.getElementById('det-preco').innerText = eventoAtual.preco_unitario.toFixed(2);
+      document.getElementById('det-disp').innerText = eventoAtual.ingressos_disponiveis;
+      mostrarPainel('step-detalhe');
+    }
+
+    async function iniciarReserva() {
+      const qtdInput = document.getElementById('qtd-ingressos');
+      const qtd = parseInt(qtdInput.value, 10);
+      if (isNaN(qtd) || qtd < 1 || qtd > 10) {
+        qtdInput.focus();
+        return alert('Informe uma quantidade válida entre 1 e 10 ingressos.');
+      }
+      const res = await fetch('/api/reservas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ evento_id: eventoAtual.id, quantidade: qtd })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        const msg = Array.isArray(err.detail) ? err.detail.map(d => d.msg).join(', ') : (err.detail || 'Erro ao iniciar reserva');
+        return alert(`Erro ao iniciar reserva: ${msg}`);
+      }
+      const data = await res.json();
+      reservaId = data.reserva_id;
+      mostrarPainel('step-comprador');
+    }
+
+    function validarCPF(cpf) {
+      const limpo = cpf.replace(/\D/g, '');
+      if (limpo.length !== 11 || /^(\d)\1{10}$/.test(limpo)) return false;
+      let soma = 0;
+      for (let i = 0; i < 9; i++) soma += parseInt(limpo.charAt(i), 10) * (10 - i);
+      let resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      if (resto !== parseInt(limpo.charAt(9), 10)) return false;
+      soma = 0;
+      for (let i = 0; i < 10; i++) soma += parseInt(limpo.charAt(i), 10) * (11 - i);
+      resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      return resto === parseInt(limpo.charAt(10), 10);
+    }
+
+    function setErroCampo(id, msg) {
+      const input = document.getElementById(id);
+      const errSpan = document.getElementById(`err-${id}`);
+      if (msg) {
+        input.setAttribute('aria-invalid', 'true');
+        if (errSpan) errSpan.innerText = msg;
+        return false;
+      }
+      input.removeAttribute('aria-invalid');
+      if (errSpan) errSpan.innerText = '';
+      return true;
+    }
+
+    function validarCampoComprador(id) {
+      const val = document.getElementById(id).value.trim();
+      if (id === 'comp-nome') {
+        if (val.length < 3 || /\d/.test(val) || !/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(val)) {
+          return setErroCampo(id, 'Informe um nome válido (apenas letras, mínimo 3 caracteres).');
+        }
+        return setErroCampo(id, '');
+      }
+      if (id === 'comp-cpf') {
+        if (!validarCPF(val)) {
+          return setErroCampo(id, 'CPF inválido. Informe 11 dígitos numéricos válidos.');
+        }
+        return setErroCampo(id, '');
+      }
+      if (id === 'comp-email') {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
+          return setErroCampo(id, 'Informe um e-mail válido (ex: nome@dominio.com).');
+        }
+        return setErroCampo(id, '');
+      }
+      if (id === 'comp-tel') {
+        const digits = val.replace(/\D/g, '');
+        if (digits.length < 10 || digits.length > 11) {
+          return setErroCampo(id, 'Telefone inválido. Use o formato (xx) xxxxx-xxxx.');
+        }
+        return setErroCampo(id, '');
+      }
+      if (id === 'comp-end') {
+        if (val.length < 5) {
+          return setErroCampo(id, 'Informe o endereço completo (mínimo 5 caracteres).');
+        }
+        return setErroCampo(id, '');
+      }
+      return true;
+    }
+
+    function configurarMascarasEValidacoes() {
+      const nomeEl = document.getElementById('comp-nome');
+      const cpfEl = document.getElementById('comp-cpf');
+      const telEl = document.getElementById('comp-tel');
+
+      nomeEl.addEventListener('input', () => {
+        nomeEl.value = nomeEl.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ' -]/g, '');
+      });
+
+      cpfEl.addEventListener('input', () => {
+        cpfEl.value = cpfEl.value.replace(/\D/g, '').slice(0, 11);
+      });
+
+      telEl.addEventListener('input', () => {
+        const d = telEl.value.replace(/\D/g, '').slice(0, 11);
+        if (d.length === 0) telEl.value = '';
+        else if (d.length <= 2) telEl.value = `(${d}`;
+        else if (d.length <= 7) telEl.value = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+        else telEl.value = `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+      });
+
+      ['comp-nome', 'comp-cpf', 'comp-email', 'comp-tel', 'comp-end'].forEach((id) => {
+        document.getElementById(id).addEventListener('blur', () => validarCampoComprador(id));
+      });
+    }
+
+    async function enviarComprador() {
+      const campos = ['comp-nome', 'comp-cpf', 'comp-email', 'comp-tel', 'comp-end'];
+      const todosValidos = campos.map(validarCampoComprador).every(Boolean);
+      if (!todosValidos) {
+        const primeiroInvalido = campos.find((id) => document.getElementById(id).getAttribute('aria-invalid') === 'true');
+        if (primeiroInvalido) document.getElementById(primeiroInvalido).focus();
+        return;
+      }
+
+      const payload = {
+        nome: document.getElementById('comp-nome').value.trim(),
+        cpf: document.getElementById('comp-cpf').value.replace(/\D/g, ''),
+        email: document.getElementById('comp-email').value.trim(),
+        telefone: document.getElementById('comp-tel').value.trim(),
+        endereco: document.getElementById('comp-end').value.trim()
+      };
+      const res = await fetch(`/api/reservas/${reservaId}/comprador`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) return alert('Preencha todos os campos corretamente.');
+      const data = await res.json();
+      document.getElementById('otp-preview').innerText = `[SIMULAÇÃO E-MAIL HML] Seu código OTP é: ${data.otp_hml_preview}`;
+      document.getElementById('input-otp').value = data.otp_hml_preview;
+      mostrarPainel('step-otp');
+    }
+
+    async function validarOtp() {
+      const codigo = document.getElementById('input-otp').value;
+      const res = await fetch(`/api/reservas/${reservaId}/validar-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo_otp: codigo })
+      });
+      if (!res.ok) return alert('Código OTP inválido!');
+      const data = await res.json();
+      document.getElementById('pag-valor').innerText = data.valor_total.toFixed(2);
+      mostrarPainel('step-pagamento');
+    }
+
+    async function processarPagamento() {
+      const metodo = document.getElementById('pag-metodo').value;
+      const res = await fetch(`/api/reservas/${reservaId}/pagar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ metodo_pagamento: metodo })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(`Falha no pagamento: ${data.detail}`);
+      document.getElementById('resumo-sucesso').innerHTML = `
+        <strong>Código do Ingresso:</strong> ${data.codigo_ingresso}<br/>
+        <strong>Login gerado:</strong> ${data.credenciais_acesso.login_email}<br/>
+        <strong>Senha inicial:</strong> ${data.credenciais_acesso.senha_inicial}
+      `;
+      document.getElementById('login-email').value = data.credenciais_acesso.login_email;
+      document.getElementById('login-senha').value = data.credenciais_acesso.senha_inicial;
+      mostrarPainel('step-sucesso');
+      configurarMascarasEValidacoes();
+    carregarEventos();
+    }
+
+    function abrirLogin() {
+      mostrarPainel('step-login');
+    }
+
+    async function fazerLogin() {
+      const email = document.getElementById('login-email').value;
+      const senha = document.getElementById('login-senha').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+      document.getElementById('meus-ingressos-lista').innerHTML = `
+        <h3>Olá, ${data.comprador}! Seus ingressos:</h3>
+        ${data.ingressos.map(i => `
+          <div class="alert">
+            <strong>${i.evento}</strong> (${i.codigo_ingresso})<br/>
+            Qtd: ${i.quantidade} | Pago: R$ ${i.valor_pago.toFixed(2)} | Local: ${i.local}
+          </div>
+        `).join('')}
+      `;
+    }
+
+    configurarMascarasEValidacoes();
+    carregarEventos();
+  </script>
+</body>
+
+</html>

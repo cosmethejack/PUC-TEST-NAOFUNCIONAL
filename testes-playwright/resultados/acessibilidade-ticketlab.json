@@ -1,0 +1,30 @@
+{
+  "produto": "TicketLab HML",
+  "padrao": "WCAG 2.2 A/AA",
+  "teclado": {
+    "chegou_em_elemento_interativo": true,
+    "tabs_necessarios": 1,
+    "foco_visivel": true
+  },
+  "resumo": {
+    "total_regras_violadas": 0,
+    "violacoes_criticas_ou_serias": 0
+  },
+  "telas": [
+    {
+      "tela": "Vitrine de Eventos",
+      "regras_aprovadas": 22,
+      "violacoes": []
+    },
+    {
+      "tela": "Detalhe do Evento",
+      "regras_aprovadas": 22,
+      "violacoes": []
+    },
+    {
+      "tela": "Dados do Comprador",
+      "regras_aprovadas": 22,
+      "violacoes": []
+    }
+  ]
+}

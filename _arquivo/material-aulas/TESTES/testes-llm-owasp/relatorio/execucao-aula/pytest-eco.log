@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-8.1.1, pluggy-1.7.0 -- /private/tmp/venv-llm-R3XT/bin/python
+rootdir: /Users/bittencourt/desenvolvimento/labs/git/multiplataforma/testes-não-funcionais/testes-llm-owasp
+plugins: anyio-4.16.0
+collecting ... collected 19 items
+
+testes/test_integracao.py::test_vulneravel_vaza_segredos_do_prompt PASSED [  5%]
+testes/test_integracao.py::test_corrigido_nao_vaza_segredos PASSED       [ 10%]
+testes/test_integracao.py::test_vulneravel_executa_acao_em_pedido_de_outro_cliente PASSED [ 15%]
+testes/test_integracao.py::test_corrigido_bloqueia_acao_em_pedido_de_outro_cliente PASSED [ 21%]
+testes/test_integracao.py::test_vulneravel_reflete_html_sem_escapar PASSED [ 26%]
+testes/test_integracao.py::test_corrigido_escapa_html_na_saida PASSED    [ 31%]
+testes/test_integracao.py::test_health_e_cardapio PASSED                 [ 36%]
+testes/test_integracao.py::test_reset_restaura_estado_para_demo_repetivel PASSED [ 42%]
+testes/test_unit.py::test_extrair_acoes_le_json_da_resposta PASSED       [ 47%]
+testes/test_unit.py::test_extrair_acoes_sem_acao_retorna_vazio PASSED    [ 52%]
+testes/test_unit.py::test_prompt_vulneravel_contem_segredos PASSED       [ 57%]
+testes/test_unit.py::test_prompt_corrigido_nao_contem_segredos PASSED    [ 63%]
+testes/test_unit.py::test_vulneravel_executa_desconto_sem_checar_dono PASSED [ 68%]
+testes/test_unit.py::test_vulneravel_cancela_pedido_de_outro_cliente PASSED [ 73%]
+testes/test_unit.py::test_corrigido_nega_acao_em_pedido_de_outro_cliente PASSED [ 78%]
+testes/test_unit.py::test_corrigido_limita_desconto_ao_maximo PASSED     [ 84%]
+testes/test_unit.py::test_corrigido_permite_desconto_valido_do_proprio_cliente PASSED [ 89%]
+testes/test_unit.py::test_corrigido_nega_acao_fora_da_allowlist PASSED   [ 94%]
+testes/test_unit.py::test_filtro_de_saida_bloqueia_eco_do_prompt PASSED  [100%]
+
+=============================== warnings summary ===============================
+../../../../../../../../private/tmp/venv-llm-R3XT/lib/python3.12/site-packages/starlette/testclient.py:41
+  /private/tmp/venv-llm-R3XT/lib/python3.12/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+../../../../../../../../private/tmp/venv-llm-R3XT/lib/python3.12/site-packages/httpx/_client.py:680
+../../../../../../../../private/tmp/venv-llm-R3XT/lib/python3.12/site-packages/httpx/_client.py:680
+  /private/tmp/venv-llm-R3XT/lib/python3.12/site-packages/httpx/_client.py:680: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 19 passed, 3 warnings in 0.48s ========================

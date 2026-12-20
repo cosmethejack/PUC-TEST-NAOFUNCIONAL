@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laudo 1 (Baseline) — Testes Não Funcionais | TicketLab HML</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --fail: #ef4444;
+      --fail-bg: rgba(239, 68, 68, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 32px 20px;
+      line-height: 1.55;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h1 { margin: 0 0 6px 0; font-size: 24px; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+    .meta {
+      text-align: right;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+    .badge-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 22px; font-weight: 700; margin: 6px 0; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+    }
+    section h2 {
+      margin: 0 0 14px 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--primary); font-weight: 600; background: var(--surface-alt); }
+    code {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .prints {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    figure {
+      margin: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    figure img {
+      width: 100%;
+      border-radius: 6px;
+      display: block;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    ul { margin: 8px 0 0 18px; padding: 0; }
+    li { margin-bottom: 6px; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 24px;
+    }
+    @media print {
+      body { background: #ffffff; color: #0f172a; padding: 0; }
+      header, section, .kpi { background: #ffffff; border-color: #cbd5e1; }
+      th { background: #f1f5f9; color: #0f172a; }
+      code { background: #f1f5f9; color: #0f172a; }
+      .subtitle, .meta, .kpi-label, .kpi-sub, figcaption, footer { color: #475569; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Laudo 1 (Baseline / Pré-Correção) — TicketLab HML</h1>
+        <p class="subtitle">Avaliação Integrada de Testes Não Funcionais: Desempenho, Confiabilidade, Usabilidade e Acessibilidade</p>
+      </div>
+      <div class="meta">
+        <div><strong>Data:</strong> 05/12/2026</div>
+        <div><strong>Alvo:</strong> <code>http://localhost:8010</code></div>
+        <div><strong>TAGs:</strong> <code>@fluxo</code> <code>@usabilidade</code> <code>@acessibilidade</code> <code>@confiabilidade</code> <code>@load</code></div>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Fluxo E2E (@fluxo)</div>
+        <div class="kpi-value"><span class="badge badge-ok">APROVADO</span></div>
+        <div class="kpi-sub">Jornada completa em 2,3s</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Usabilidade (@usabilidade)</div>
+        <div class="kpi-value"><span class="badge badge-fail">REPROVADO</span></div>
+        <div class="kpi-sub">3 de 5 heurísticas ausentes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Acessibilidade (@acessibilidade)</div>
+        <div class="kpi-value"><span class="badge badge-fail">REPROVADO</span></div>
+        <div class="kpi-sub">1 violação crítica (WCAG 4.1.2)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Confiabilidade (@confiabilidade)</div>
+        <div class="kpi-value"><span class="badge badge-warn">98,88%</span></div>
+        <div class="kpi-sub">MTTR 19,9s | 36/36 HTTP 503</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Desempenho (@load)</div>
+        <div class="kpi-value"><span class="badge badge-ok">265,05 ms</span></div>
+        <div class="kpi-sub">p95 &lt; 800ms | 0,00% erro 5xx</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. Usabilidade &amp; Heurísticas de Nielsen (<code>@usabilidade</code>) <span class="badge badge-fail">REPROVADO</span></h2>
+      <p>Medição automática de esforço em <code>testes-playwright/resultados/usabilidade-ticketlab.json</code>: <strong>5 cliques</strong>, <strong>5 campos preenchidos</strong>, tempo mínimo de <strong>1.205 ms</strong>.</p>
+      <table>
+        <thead>
+          <tr><th>Verificação</th><th>Heurística de Nielsen</th><th>Resultado</th><th>Ação Recomendada</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Código do ingresso (<code>TKT-</code>) na confirmação</td><td>H1 — Visibilidade do estado</td><td><span class="badge badge-ok">PASSOU</span></td><td>Manter</td></tr>
+          <tr><td>Evitou <code>alert()</code> bloqueante no fluxo feliz</td><td>H9 — Recuperação de erros</td><td><span class="badge badge-ok">PASSOU</span></td><td>Substituir <code>alert()</code> nos cenários de erro</td></tr>
+          <tr><td>Indicador visual de etapas (<em>stepper</em>)</td><td>H1 — Visibilidade do estado</td><td><span class="badge badge-fail">FALHOU</span></td><td>Adicionar <em>stepper</em> de 5 etapas no checkout</td></tr>
+          <tr><td>Validação inline por campo (<code>blur</code>)</td><td>H5/H9 — Prevenção e correção</td><td><span class="badge badge-fail">FALHOU</span></td><td>Validar campos obrigatórios com <code>.field-error</code></td></tr>
+          <tr><td>Busca ou filtro na vitrine de eventos</td><td>H7 — Flexibilidade e eficiência</td><td><span class="badge badge-fail">FALHOU</span></td><td>Incluir barra de busca/filtro na vitrine</td></tr>
+        </tbody>
+      </table>
+      <div class="prints">
+        <figure>
+          <img src="../testes-playwright/resultados/usabilidade-1-vitrine.png" alt="Vitrine de eventos sem busca" />
+          <figcaption>1. Vitrine (sem busca/filtro)</figcaption>
+        </figure>
+        <figure>
+          <img src="../testes-playwright/resultados/usabilidade-2-dados-comprador.png" alt="Dados do comprador sem stepper e sem validação inline" />
+          <figcaption>2. Comprador (sem stepper/validação inline)</figcaption>
+        </figure>
+        <figure>
+          <img src="../testes-playwright/resultados/usabilidade-5-confirmacao.png" alt="Confirmação com código TKT" />
+          <figcaption>3. Confirmação (código TKT- exibido)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Acessibilidade WCAG 2.2 A/AA (<code>@acessibilidade</code>) <span class="badge badge-fail">REPROVADO</span></h2>
+      <p>Varredura via <code>@axe-core/playwright</code> (<code>wcag2a</code>, <code>wcag2aa</code>, <code>wcag21a</code>, <code>wcag21aa</code>, <code>wcag22aa</code>) registrada em <code>testes-playwright/resultados/acessibilidade-ticketlab.json</code>.</p>
+      <table>
+        <thead>
+          <tr><th>Tela</th><th>Regras Aprovadas</th><th>Violações</th><th>Impacto</th><th>Critério WCAG</th><th>Detalhe</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Vitrine de Eventos</td><td>10</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Detalhe do Evento</td><td>11</td><td>1</td><td><span class="badge badge-fail">critical</span></td><td><code>wcag412</code></td><td>Regra <code>label</code>: <code>#qtd-ingressos</code> sem <code>&lt;label for&gt;</code></td></tr>
+          <tr><td>Dados do Comprador</td><td>12</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>Teclado:</strong> 1 <code>Tab</code> alcança elemento interativo com foco visível, porém os cards de eventos (<code>&lt;div class="card"&gt;</code>) ainda não possuem <code>tabindex="0"</code> / <code>role="button"</code> / suporte a <code>Enter</code>.</li>
+        <li><strong>Melhorias adicionais:</strong> vincular todos os <code>&lt;label for&gt;</code>, definir <code>:focus-visible</code> explícito no CSS, aplicar <code>aria-hidden="true"</code> em emojis decorativos e <code>aria-live</code> nos painéis dinâmicos.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Confiabilidade — Queda do PostgreSQL (<code>@confiabilidade</code>) <span class="badge badge-warn">ATENÇÃO</span></h2>
+      <p>Carga nominal de 15 VUs durante 149,8s com parada provocada do contêiner <code>ingressos-db</code> por <strong>15s</strong> (<code>confiabilidade/resultados/resumo.md</code>).</p>
+      <table>
+        <thead>
+          <tr><th>Métrica</th><th>Valor Medido</th><th>Observação</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Disponibilidade de <code>/api/eventos</code> na janela</td><td><strong>98,88%</strong> (3.186 / 3.222)</td><td>Abaixo de 99,5% na janela curta devido à queda provocada</td></tr>
+          <tr><td>Requisições com falha</td><td><strong>36 de 3.222</strong></td><td>100% HTTP <code>503</code> (zero erros <code>500</code>)</td></tr>
+          <tr><td>Recuperação após religar o banco</td><td><strong>4,9 s</strong></td><td>Automática, sem intervenção manual</td></tr>
+          <tr><td><strong>MTTR percebido pelo usuário</strong></td><td><strong>19,9 s</strong></td><td>Da 1ª falha até a 1ª resposta <code>200</code></td></tr>
+          <tr><td><code>/health</code> (superficial) retornou 200 na falha</td><td><strong>19 de 19 vezes</strong></td><td>Não deve ser usado pelo balanceador de carga</td></tr>
+          <tr><td><code>/health/deep</code> (profundo) retornou 503 na falha</td><td><strong>19 de 19 vezes</strong></td><td>100% de precisão na detecção da queda do banco</td></tr>
+          <tr><td><code>/api/recomendacoes</code> degradou graciosamente</td><td><strong>21 de 21 vezes</strong></td><td>Retornou HTTP <code>200</code> com <code>degraded: true</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>4. Desempenho — Carga Nominal (<code>@load</code>) <span class="badge badge-ok">APROVADO</span></h2>
+      <p>25 VUs simultâneos por 3 minutos — 2.530 jornadas completas de compra (<code>17.660</code> requisições, <code>97,71 req/s</code>).</p>
+      <table>
+        <thead>
+          <tr><th>Métrica</th><th>Meta (SLO)</th><th>Resultado Obtido</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Latência p95 (<code>http_req_duration</code>)</td><td>&lt; 800 ms</td><td><strong>265,05 ms</strong></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+          <tr><td>Latência p99 (<code>http_req_duration</code>)</td><td>&lt; 1500 ms</td><td><strong>410,47 ms</strong></td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+          <tr><td>Taxa de falhas HTTP (<code>http_req_failed</code>)</td><td>&lt; 5% (inclui 2% recusa mock)</td><td><strong>0,28%</strong> (50 / 17.660)</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+          <tr><td>Taxa de erros 5xx (<code>error_rate</code>)</td><td>0%</td><td><strong>0,00%</strong> (0 / 17.660)</td><td><span class="badge badge-ok">APROVADO</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>5. Próximos Passos (Para o Laudo 2 — Comparativo)</h2>
+      <ol>
+        <li>Corrigir os apontamentos de <strong>Usabilidade</strong> e <strong>WCAG 2.2</strong> em <code>api/static/index.html</code>.</li>
+        <li>Re-executar <code>.\run-tests.ps1 -Tag usabilidade</code> e <code>.\run-tests.ps1 -Tag acessibilidade</code>.</li>
+        <li>Gerar o <strong>Laudo 2 (Comparativo Antes × Depois)</strong> comprovando a eliminação das falhas.</li>
+      </ol>
+    </section>
+
+    <footer>
+      TicketLab HML — Laboratório de Testes Não Funcionais • Gerado a partir das evidências reais da Rodada 1 (Baseline)
+    </footer>
+  </div>
+</body>
+</html>

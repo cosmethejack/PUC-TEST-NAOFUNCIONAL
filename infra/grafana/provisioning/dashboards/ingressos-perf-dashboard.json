@@ -1,0 +1,365 @@
+{
+  "title": "Venda de Ingressos \u2014 Performance & Infraestrutura",
+  "uid": "ingressos-perf-v1",
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Usu\u00e1rios Virtuais Ativos (VUs)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "InfluxDB-k6"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "measurement": "vus",
+          "select": [
+            [
+              {
+                "type": "field",
+                "params": [
+                  "value"
+                ]
+              },
+              {
+                "type": "last",
+                "params": []
+              }
+            ]
+          ],
+          "groupBy": [
+            {
+              "type": "time",
+              "params": [
+                "$__interval"
+              ]
+            },
+            {
+              "type": "tag",
+              "params": [
+                "test_type"
+              ]
+            }
+          ],
+          "alias": "VUs ($tag_test_type)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Vaz\u00e3o \u2014 Requisi\u00e7\u00f5es por Segundo (RPS)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "InfluxDB-k6"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "measurement": "http_reqs",
+          "select": [
+            [
+              {
+                "type": "field",
+                "params": [
+                  "value"
+                ]
+              },
+              {
+                "type": "count",
+                "params": []
+              },
+              {
+                "type": "math",
+                "params": [
+                  " / $__interval_ms * 1000"
+                ]
+              }
+            ]
+          ],
+          "groupBy": [
+            {
+              "type": "time",
+              "params": [
+                "$__interval"
+              ]
+            },
+            {
+              "type": "tag",
+              "params": [
+                "test_type"
+              ]
+            }
+          ],
+          "alias": "RPS ($tag_test_type)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Taxa de Erros HTTP (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "InfluxDB-k6"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "measurement": "http_req_failed",
+          "select": [
+            [
+              {
+                "type": "field",
+                "params": [
+                  "value"
+                ]
+              },
+              {
+                "type": "mean",
+                "params": []
+              },
+              {
+                "type": "math",
+                "params": [
+                  " * 100"
+                ]
+              }
+            ]
+          ],
+          "groupBy": [
+            {
+              "type": "time",
+              "params": [
+                "$__interval"
+              ]
+            },
+            {
+              "type": "tag",
+              "params": [
+                "test_type"
+              ]
+            }
+          ],
+          "alias": "Erro % ($tag_test_type)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Lat\u00eancia Global \u2014 p(50), p(95) e p(99) (ms)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "InfluxDB-k6"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "measurement": "http_req_duration",
+          "select": [
+            [
+              {
+                "type": "field",
+                "params": [
+                  "value"
+                ]
+              },
+              {
+                "type": "percentile",
+                "params": [
+                  50
+                ]
+              }
+            ]
+          ],
+          "groupBy": [
+            {
+              "type": "time",
+              "params": [
+                "$__interval"
+              ]
+            }
+          ],
+          "alias": "p(50)"
+        },
+        {
+          "measurement": "http_req_duration",
+          "select": [
+            [
+              {
+                "type": "field",
+                "params": [
+                  "value"
+                ]
+              },
+              {
+                "type": "percentile",
+                "params": [
+                  95
+                ]
+              }
+            ]
+          ],
+          "groupBy": [
+            {
+              "type": "time",
+              "params": [
+                "$__interval"
+              ]
+            }
+          ],
+          "alias": "p(95)"
+        },
+        {
+          "measurement": "http_req_duration",
+          "select": [
+            [
+              {
+                "type": "field",
+                "params": [
+                  "value"
+                ]
+              },
+              {
+                "type": "percentile",
+                "params": [
+                  99
+                ]
+              }
+            ]
+          ],
+          "groupBy": [
+            {
+              "type": "time",
+              "params": [
+                "$__interval"
+              ]
+            }
+          ],
+          "alias": "p(99)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Lat\u00eancia p(95) por Etapa do Funil (ms)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "InfluxDB-k6"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "measurement": "response_time_by_endpoint",
+          "select": [
+            [
+              {
+                "type": "field",
+                "params": [
+                  "value"
+                ]
+              },
+              {
+                "type": "percentile",
+                "params": [
+                  95
+                ]
+              }
+            ]
+          ],
+          "groupBy": [
+            {
+              "type": "time",
+              "params": [
+                "$__interval"
+              ]
+            },
+            {
+              "type": "tag",
+              "params": [
+                "endpoint"
+              ]
+            }
+          ],
+          "alias": "$tag_endpoint"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "CPU dos Cont\u00eaineres (Cores)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "rate(container_cpu_usage_seconds_total{name=~\"ingressos-api|ingressos-db\"}[30s])",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Mem\u00f3ria RAM dos Cont\u00eaineres (MB)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "container_memory_usage_bytes{name=~\"ingressos-api|ingressos-db\"} / 1024 / 1024",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    }
+  ]
+}

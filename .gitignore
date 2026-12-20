@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+testes-playwright/test-results/
+testes-playwright/playwright-report/
+.DS_Store
+Thumbs.db
+*.mp4
+confiabilidade/resultados/k6-bruto.json

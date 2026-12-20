@@ -1,0 +1,4 @@
+cd testes-de-desempenho/infra
+docker compose build api
+docker compose up -d
+docker compose exec -T api python seed.py
