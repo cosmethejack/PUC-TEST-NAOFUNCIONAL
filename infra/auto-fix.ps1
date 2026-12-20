@@ -1,4 +1,4 @@
-function Wait-ApiDeep([string]$BaseUrl = "http://localhost:8010") {
+﻿function Wait-ApiDeep([string]$BaseUrl = "http://localhost:8010") {
     for ($i = 0; $i -lt 20; $i++) {
         try {
             $r = Invoke-WebRequest -Uri "$BaseUrl/health/deep" -UseBasicParsing -TimeoutSec 2
@@ -77,8 +77,8 @@ async def add_security_headers(request: Request, call_next):
 
     if ($py -notmatch 'PENDENTE_DADOS') {
         # Fallback if marker changed
-    } elseif ($py -notmatch 'Reserva já associada a outro comprador') {
-        $py = $py -replace '(def salvar_comprador_e_gerar_otp[\s\S]*?if not reserva:\r?\n\s*raise HTTPException\(status_code=404, detail="Reserva não encontrada"\))', "`$1`r`n    if reserva.status != `"PENDENTE_DADOS`":`r`n        raise HTTPException(status_code=403, detail=`"Reserva já associada a outro comprador`")"
+    } elseif ($py -notmatch 'status_code=403') {
+        $py = $py -replace '(def salvar_comprador_e_gerar_otp[\s\S]*?if not reserva:\r?\n\s*raise HTTPException\(status_code=404,[^\r\n]+\))', "`$1`r`n    if reserva.status != `"PENDENTE_DADOS`":`r`n        raise HTTPException(status_code=403, detail=`"Reserva ja associada a outro comprador`")"
     }
 
     if ($py -notmatch '_login_attempts\.get') {
@@ -108,7 +108,7 @@ function Reset-BaselineAll([string]$RootDir, [string]$BaseUrl) {
     $mainPath = Join-Path $RootDir "api\main.py"
     $py = Get-Content $mainPath -Raw -Encoding UTF8
     $py = $py -replace '(?s)_login_attempts: dict\[str, list\[float\]\] = \{\}\r?\n\r?\n@app\.middleware\("http"\)\r?\nasync def add_security_headers[\s\S]*?return response\r?\n', ''
-    $py = $py -replace '(?m)^\s*if reserva\.status != "PENDENTE_DADOS":\r?\n\s*raise HTTPException\(status_code=403, detail="Reserva já associada a outro comprador"\)\r?\n', ''
+    $py = $py -replace '(?m)^\s*if reserva\.status != "PENDENTE_DADOS":\r?\n\s*raise HTTPException\(status_code=403,[^\r\n]+\)\r?\n', ''
     $py = $py -replace '(?m)^\s*agora = time\.time\(\)\r?\n\s*tentativas = \[t for t in _login_attempts\.get\(body\.email, \[\]\) if agora - t < 60\]\r?\n\s*if len\(tentativas\) >= 3:\r?\n\s*raise HTTPException\(status_code=429, detail="Muitas tentativas de login\. Tente novamente em 1 minuto\."\)\r?\n', ''
     $py = $py -replace '(?m)^\s*tentativas\.append\(agora\)\r?\n\s*_login_attempts\[body\.email\] = tentativas\r?\n', ''
     Set-Content -Path $mainPath -Value $py -Encoding UTF8 -NoNewline
